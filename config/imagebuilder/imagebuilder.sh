@@ -181,7 +181,7 @@ rebuild_firmware() {
 
     # Base system packages (kept minimal; extend via config/imagebuilder/config)
     my_packages="\
-        base-files busybox ca-bundle \
+        base-files busybox ca-bundle block-mount \
         uhttpd uhttpd-mod-ubus \
         ppp ppp-mod-pppoe \
         wget-ssl uclient-fetch curl \
