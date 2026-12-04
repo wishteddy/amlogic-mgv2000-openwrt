@@ -192,7 +192,6 @@ rebuild_firmware() {
         luci-mod-admin-full luci-mod-network luci-mod-status luci-mod-system \
         luci-i18n-base-zh-cn \
         \
-        luci-app-amlogic luci-i18n-amlogic-zh-cn \
         \
         ${config_list} ${remove_list} \
         "
