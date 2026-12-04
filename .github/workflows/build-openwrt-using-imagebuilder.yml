@@ -15,17 +15,18 @@ on:
       releases_branch:
         description: "Select the releases branch"
         required: false
-        default: "openwrt:25.12.6"
+        default: "immortalwrt:23.05.7"
         type: choice
         options:
           - openwrt:25.12.6
           - openwrt:24.10.8
           - immortalwrt:25.12.2
           - immortalwrt:24.10.6
+          - immortalwrt:23.05.7
       openwrt_board:
         description: "Select device board"
         required: false
-        default: "all"
+        default: "s905l3b-e900v22e"
         type: choice
         options:
           - all
@@ -293,7 +294,7 @@ on:
       openwrt_kernel:
         description: "Select kernel version"
         required: false
-        default: "6.12.y_6.18.y"
+        default: "5.15.y"
         type: choice
         options:
           - 5.10.y
@@ -315,10 +316,11 @@ on:
       kernel_repo:
         description: "Set the kernel repository"
         required: false
-        default: "ophub/kernel"
+        default: "wishteddy/kernel"
         type: choice
         options:
           - ophub/kernel
+          - wishteddy/kernel
       kernel_usage:
         description: "Set the tags of the stable kernel."
         required: false
@@ -335,12 +337,13 @@ on:
       builder_name:
         description: "Set OpenWrt builder signature."
         required: false
-        default: "ophub"
+        default: "wishtoday"
         type: choice
         options:
           - ophub
           - angel
           - yourname
+          - wishtoday
 
 env:
   TZ: Etc/UTC
@@ -348,7 +351,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     if: ${{ github.event.repository.owner.id == github.event.sender.id }}
     permissions:
       contents: write
