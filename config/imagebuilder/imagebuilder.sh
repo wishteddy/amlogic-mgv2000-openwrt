@@ -66,9 +66,14 @@ error_msg() {
 download_imagebuilder() {
     cd ${make_path}
     echo -e "${STEPS} Downloading OpenWrt ImageBuilder..."
-
-    archive="${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.xz"
-
+    
+# 23.05.x 发布 .tar.xz；24.10+ 发布 .tar.zst
+    case "${op_branch}" in
+        23.05.*)  archive_ext="tar.xz" ;;
+        *)        archive_ext="tar.zst" ;;
+    esac
+    archive="${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.${archive_ext}"
+    
     # Downloading imagebuilder files
     if [[ "${op_sourse}" == "immortalwrt" ]]; then
         download_url="downloads.immortalwrt.org"
@@ -81,7 +86,11 @@ download_imagebuilder() {
     [[ "${?}" -eq "0" ]] || error_msg "Failed to download: [ ${download_file} ]"
 
     # Unzip and change the directory name
-    tar -xJf "${archive}" 
+case "${archive}" in
+        *.tar.xz)  tar -xJf "${archive}" ;;
+        *.tar.zst) tar -I zstd -xf "${archive}" ;;
+    esac
+    [[ "${?}" -eq "0" ]] || error_msg "Failed to extract: [ ${archive} ]"
     ib_dir="$(find "${make_path}" -maxdepth 1 -type d -name '*-imagebuilder-*' -print -quit)"
     [[ -n "${ib_dir}" && -f "${ib_dir}/.config" ]] \
         || error_msg "Extracted ImageBuilder is broken: [ ${ib_dir:-none} ]"
