@@ -66,21 +66,27 @@ error_msg() {
 download_imagebuilder() {
     cd ${make_path}
     echo -e "${STEPS} Downloading OpenWrt ImageBuilder..."
-
     # Downloading imagebuilder files
     if [[ "${op_sourse}" == "immortalwrt" ]]; then
         download_url="downloads.immortalwrt.org"
     else
         download_url="downloads.openwrt.org"
     fi
-    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.xz"
+    if [[ "${op_branch}" == "23.05.7" ]]; then
+        houzhui="xz"
+    else
+        houzhui="zst"
+    fi
+    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.${houzhui}"
     curl -fsSOL ${download_file}
     [[ "${?}" -eq "0" ]] || error_msg "Failed to download: [ ${download_file} ]"
-
     # Unzip and change the directory name
-    tar -xvJf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz
+    if [[ "${op_branch}" == "23.05.7" ]]; then
+        tar -xvJf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz
+    else
+        tar -I zstd -xvf *-imagebuilder-*.tar.zst -C . && sync && rm -f *-imagebuilder-*.tar.zst
+    fi	
     mv -f *-imagebuilder-* ${openwrt_dir}
-
     sync && sleep 3
     echo -e "${INFO} [ ${make_path} ] directory contents: \n$(ls -lh . 2>/dev/null)"
 }
