@@ -67,23 +67,26 @@ download_imagebuilder() {
     cd ${make_path}
     echo -e "${STEPS} Downloading OpenWrt ImageBuilder..."
 
+    archive="${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.xz"
+
     # Downloading imagebuilder files
     if [[ "${op_sourse}" == "immortalwrt" ]]; then
         download_url="downloads.immortalwrt.org"
     else
         download_url="downloads.openwrt.org"
     fi
-    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.xz"    
-    rm -rf "${imagebuilder_path}"
+    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${archive}"    
+    rm -rf "${imagebuilder_path}" ./*-imagebuilder-*/ ./*-imagebuilder-*.tar.*
     curl -fsSOL ${download_file}
     [[ "${?}" -eq "0" ]] || error_msg "Failed to download: [ ${download_file} ]"
 
     # Unzip and change the directory name
-    tar -xJf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz \
-    mv -f *-imagebuilder-* ${openwrt_dir}
-
-    sync && sleep 3
-    echo -e "${INFO} [ ${make_path} ] directory contents: \n$(ls -lh . 2>/dev/null)"
+    tar -xJf "${archive}" 
+    ib_dir="$(find "${make_path}" -maxdepth 1 -type d -name '*-imagebuilder-*' -print -quit)"
+    [[ -n "${ib_dir}" && -f "${ib_dir}/.config" ]] \
+        || error_msg "Extracted ImageBuilder is broken: [ ${ib_dir:-none} ]"
+    mv -f "${ib_dir}" "${imagebuilder_path}"
+    rm -f "${archive}"
 }
 
 # Adjust related files in the ImageBuilder directory
