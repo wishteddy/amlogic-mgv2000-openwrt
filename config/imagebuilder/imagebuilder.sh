@@ -66,17 +66,6 @@ error_msg() {
 download_imagebuilder() {
     cd ${make_path}
     echo -e "${STEPS} Downloading OpenWrt ImageBuilder..."
-    
-# 23.05.x 发布 .tar.xz；24.10+ 发布 .tar.zst
-    case "${op_branch}" in
-        23.05.*)  archive_ext="tar.xz" ;;
-        *)        archive_ext="tar.zst" ;;
-    esac
-    archive="${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.${archive_ext}"
-    
-    # Downloading imagebuilder files
-    cd ${make_path}
-    echo -e "${STEPS} Downloading OpenWrt ImageBuilder..."
 
     # Downloading imagebuilder files
     if [[ "${op_sourse}" == "immortalwrt" ]]; then
@@ -89,7 +78,7 @@ download_imagebuilder() {
     [[ "${?}" -eq "0" ]] || error_msg "Failed to download: [ ${download_file} ]"
 
     # Unzip and change the directory name
-    tar -xvJf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz
+    tar -I zstd -xvf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz
     mv -f *-imagebuilder-* ${openwrt_dir}
 
     sync && sleep 3
