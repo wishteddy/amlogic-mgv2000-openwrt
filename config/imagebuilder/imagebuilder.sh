@@ -66,36 +66,29 @@ error_msg() {
 download_imagebuilder() {
     cd ${make_path}
     echo -e "${STEPS} Downloading OpenWrt ImageBuilder..."
-    
-# 23.05.x 发布 .tar.xz；24.10+ 发布 .tar.zst
-    case "${op_branch}" in
-        23.05.*)  archive_ext="tar.xz" ;;
-        *)        archive_ext="tar.zst" ;;
-    esac
-    archive="${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.${archive_ext}"
-    
     # Downloading imagebuilder files
     if [[ "${op_sourse}" == "immortalwrt" ]]; then
         download_url="downloads.immortalwrt.org"
     else
         download_url="downloads.openwrt.org"
     fi
-    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${archive}"    
-    rm -rf "${imagebuilder_path}" ./*-imagebuilder-*/ ./*-imagebuilder-*.tar.*
+    if [[ "${op_branch}" == "23.05.7" ]]; then
+        houzhui="xz"
+    else
+        houzhui="zst"
+    fi
+    download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.${houzhui}"
     curl -fsSOL ${download_file}
     [[ "${?}" -eq "0" ]] || error_msg "Failed to download: [ ${download_file} ]"
-
     # Unzip and change the directory name
-case "${archive}" in
-        *.tar.xz)  tar -xJf "${archive}" ;;
-        *.tar.zst) tar -I zstd -xf "${archive}" ;;
-    esac
-    [[ "${?}" -eq "0" ]] || error_msg "Failed to extract: [ ${archive} ]"
-    ib_dir="$(find "${make_path}" -maxdepth 1 -type d -name '*-imagebuilder-*' -print -quit)"
-    [[ -n "${ib_dir}" && -f "${ib_dir}/.config" ]] \
-        || error_msg "Extracted ImageBuilder is broken: [ ${ib_dir:-none} ]"
-    mv -f "${ib_dir}" "${imagebuilder_path}"
-    rm -f "${archive}"
+    if [[ "${op_branch}" == "23.05.7" ]]; then
+        tar -xvJf *-imagebuilder-*.tar.xz -C . && sync && rm -f *-imagebuilder-*.tar.xz
+    else
+        tar -I zstd -xvf *-imagebuilder-*.tar.zst -C . && sync && rm -f *-imagebuilder-*.tar.zst
+    fi	
+    mv -f *-imagebuilder-* ${openwrt_dir}
+    sync && sleep 3
+    echo -e "${INFO} [ ${make_path} ] directory contents: \n$(ls -lh . 2>/dev/null)"
 }
 
 # Adjust related files in the ImageBuilder directory
@@ -214,21 +207,21 @@ rebuild_firmware() {
 
     # Selecting default packages, lib, theme, app and i18n, etc.
     my_packages="\
-        acpid attr base-files bash bc blkid block-mount blockd bsdtar btrfs-progs busybox bzip2 \
-        cgi-io chattr comgt comgt-ncm containerd coremark coreutils coreutils-base64 coreutils-nohup \
-        coreutils-truncate curl docker docker-compose dockerd dosfstools dumpe2fs e2freefrag e2fsprogs \
-        exfat-mkfs f2fs-tools f2fsck fdisk gawk getopt git gzip hostapd-common iconv iw iwinfo jq \
-        jshn kmod-brcmfmac kmod-brcmutil kmod-cfg80211 kmod-mac80211 libjson-script liblucihttp \
-        liblucihttp-lua losetup lsattr lsblk lscpu mkf2fs mount-utils openssl-util parted \
-        perl-http-date perlbase-file perlbase-getopt perlbase-time perlbase-unicode perlbase-utf8 \
-        pigz ppp ppp-mod-pppoe pv rename resize2fs runc tar tini ttyd tune2fs \
-        uclient-fetch uhttpd uhttpd-mod-ubus unzip uqmi usb-modeswitch uuidgen wget-ssl whereis \
-        which wpad-mesh-openssl wwan xfs-fsck xfs-mkfs xz xz-utils ziptool zoneinfo-asia zoneinfo-core zstd \
+        acpid attr bash bc blockd bsdtar btrfs-progs bzip2 \
+        cgi-io chattr comgt comgt-ncm containerd coremark coreutils coreutils-base64 coreutils-nohup coreutils-truncate curl \
+        docker docker-compose dockerd dosfstools dumpe2fs e2freefrag exfat-mkfs f2fs-tools f2fsck fdisk gawk getopt git gzip \
+        hostapd-common iconv iw iwinfo jq jshn kmod-brcmfmac kmod-brcmutil kmod-cfg80211 kmod-mac80211 \
+        libjson-script liblucihttp liblucihttp-lua losetup lsattr lsblk lscpu mount-utils openssl-util \
+        parted perl-http-date perlbase-file perlbase-getopt perlbase-time perlbase-unicode perlbase-utf8 pigz pv \
+        rename resize2fs runc tar tini ttyd tune2fs uhttpd uhttpd-mod-ubus unzip uqmi usb-modeswitch uuidgen \
+        wget-ssl whereis which wpad-mesh-openssl wwan xfs-fsck xfs-mkfs xz xz-utils ziptool zoneinfo-asia zoneinfo-core zstd \
         \
-        luci luci-base luci-compat luci-i18n-base-zh-cn luci-lib-base \
+        \
+        luci-base luci-i18n-base-zh-cn luci-app-firewall luci-i18n-firewall-zh-cn \
         luci-lib-ip luci-lib-ipkg luci-lib-jsonc luci-lib-nixio luci-mod-admin-full luci-mod-network \
         luci-mod-status luci-mod-system luci-proto-3g luci-proto-ipip luci-proto-ipv6 \
         luci-proto-ncm luci-proto-openconnect luci-proto-ppp luci-proto-qmi luci-proto-relay \
+        kmod-zram zram-swap \
         \
         luci-app-amlogic luci-i18n-amlogic-zh-cn \
         \
