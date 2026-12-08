@@ -217,7 +217,7 @@ rebuild_firmware() {
         wget-ssl whereis which wpad-mesh-openssl wwan xfs-fsck xfs-mkfs xz xz-utils ziptool zoneinfo-asia zoneinfo-core zstd \
         \
         \
-        luci-base luci-i18n-base-zh-cn \
+        luci-base luci-i18n-base-zh-cn luci-app-firewall luci-i18n-firewall-zh-cn \
         luci-lib-ip luci-lib-ipkg luci-lib-jsonc luci-lib-nixio luci-mod-admin-full luci-mod-network \
         luci-mod-status luci-mod-system luci-proto-3g luci-proto-ipip luci-proto-ipv6 \
         luci-proto-ncm luci-proto-openconnect luci-proto-ppp luci-proto-qmi luci-proto-relay \
