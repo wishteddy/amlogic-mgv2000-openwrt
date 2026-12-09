@@ -74,8 +74,10 @@ download_imagebuilder() {
     fi
     if [[ "${op_branch}" == "23.05.7" ]]; then
         houzhui="xz"
+        config_list_op_branch="luci-app-opkg luci-i18n-opkg-zh-cn"
     else
         houzhui="zst"
+        config_list_op_branch="luci-app-package-manager luci-i18n-package-manager-zh-cn"
     fi
     download_file="https://${download_url}/releases/${op_branch}/targets/armsr/armv8/${op_sourse}-imagebuilder-${op_branch}-armsr-armv8.Linux-x86_64.tar.${houzhui}"
     curl -fsSOL ${download_file}
@@ -225,7 +227,7 @@ rebuild_firmware() {
         \
         luci-app-amlogic luci-i18n-amlogic-zh-cn \
         \
-        ${config_list} \
+        ${config_list} ${config_list_op_branch} \
         "
 
     # Rebuild firmware
