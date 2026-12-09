@@ -458,7 +458,7 @@ jobs:
           gh_token: ${{ secrets.GITHUB_TOKEN }}
           body: |
             ### OpenWrt Image Information
-            - Default IP: ${{ inputs.openwrt_ip }}
+            - Default IP: "${{ inputs.openwrt_ip }}"
             - Default username: `root`
             - Default password: `none`
             - Default WIFI name: `OpenWrt/ImmortalWrt`
